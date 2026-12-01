@@ -49,7 +49,6 @@ on:
         type: string
 
 jobs:
-  # Run 'dist plan' (or host) to determine what tasks we need to do
   plan:
     runs-on: "ubuntu-22.04"
     outputs:
@@ -92,6 +91,7 @@ jobs:
           path: plan-dist-manifest.json
 
   # Build and packages all the platform-specific things
+
   build-local-artifacts:
     name: build-local-artifacts (${{ join(matrix.targets, ', ') }})
     # Let the initial task tell us to not run (currently very blunt)
@@ -327,6 +327,7 @@ jobs:
             ${{ env.BUILD_MANIFEST_NAME }}
 
   # Build and package all the platform-agnostic(ish) things
+
   build-global-artifacts:
     needs:
       - plan
@@ -373,6 +374,7 @@ jobs:
             ${{ steps.cargo-dist.outputs.paths }}
             ${{ env.BUILD_MANIFEST_NAME }}
   # Determines if we should publish/announce
+
   host:
     needs:
       - plan
@@ -457,28 +459,14 @@ jobs:
 
           gh release edit "${{ needs.plan.outputs.tag }}" --target "$RELEASE_COMMIT" $PRERELEASE_FLAG --notes-file "$RUNNER_TEMP/notes.txt" --draft=false
 
-  custom-tap:
-    needs:
-      - plan
-      - host
-    if: ${{ !fromJson(needs.plan.outputs.val).announcement_is_prerelease || fromJson(needs.plan.outputs.val).publish_prereleases }}
-    uses: ./.github/workflows/tap.yml
-    with:
-      plan: ${{ needs.plan.outputs.val }}
-    secrets: inherit
-    # publish jobs get escalated permissions
-    permissions:
-      "contents": "read"
-
   announce:
     needs:
       - plan
       - host
-      - custom-tap
     # use "always() && ..." to allow us to wait for all publish jobs while
     # still allowing individual publish jobs to skip themselves (for prereleases).
     # "host" however must run to completion, no skipping allowed!
-    if: ${{ always() && needs.host.result == 'success' && (needs.custom-tap.result == 'skipped' || needs.custom-tap.result == 'success') }}
+    if: ${{ always() && needs.host.result == 'success' }}
     runs-on: "ubuntu-22.04"
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -492,18 +480,3 @@ jobs:
   # opens or comments on a `release-failure` issue that mentions and assigns @listepo. The
   # only release failure notification: GitHub cannot filter Actions notifications per
   # workflow. pyrlyn/ci stays on @main: no-pinned-ci rejects a commit SHA.
-  notify-failure:
-    needs: [plan, build-local-artifacts, build-global-artifacts, host, custom-tap, announce]
-    if: >-
-      always() && github.event_name == 'workflow_dispatch' && inputs.tag != 'dry-run'
-      && contains(needs.*.result, 'failure')
-    runs-on: "ubuntu-22.04"
-    timeout-minutes: 5
-    permissions:
-      "actions": "read"
-      "issues": "write"
-    steps:
-      - uses: pyrlyn/ci/.github/actions/notify-release-failure@main
-        with:
-          ref: ${{ inputs.tag }}
-          needs: ${{ toJSON(needs) }}

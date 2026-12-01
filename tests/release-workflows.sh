@@ -70,8 +70,6 @@ need "$r" 'xcrun notarytool submit' 'notarytool submit'
 need "$r" 'source=Notarized Developer ID' 'the spctl smoke check'
 need "$r" 'name: Smoke test' 'the smoke test'
 need "$r" 'sha256sum $(ls ketch-\*.tar.gz | sort) > SHA256SUMS' 'the aggregate SHA256SUMS'
-need "$r" 'uses: ./.github/workflows/tap.yml' 'the tap publish job'
-need "$r" 'pyrlyn/ci/.github/actions/notify-release-failure@' 'the release-failure job'
 need "$r" 'gh release upload "${{ needs.plan.outputs.tag }}" artifacts/\*' 'the upload to bump'"'"'s draft (create-release = false)'
 if grep -q 'gh release create' "$r"; then
     echo "release-workflows: release.yml creates a release (and a tag); bump.yml does that" >&2
@@ -82,13 +80,10 @@ fi
 need "$ROOT/dist-workspace.toml" '^create-release = false' 'create-release = false'
 need "$ROOT/release-plz.toml" '^git_tag_enable = false' 'git_tag_enable = false'
 
-b="$wf/bump.yml"
-need "$b" 'options: \[patch, minor, major\]' 'the patch/minor/major choice'
-need "$b" 'uses: pyrlyn/ci/.github/workflows/bump.yml@' 'the shared bump workflow'
-need "$b" 'release-script: scripts/release.sh' 'the release.sh call'
-need "$b" 'BUMP_TOKEN: ${{ secrets.RELEASE_PLZ_TOKEN }}' 'the token that gives the bump pull request its CI'
-need "$b" 'release-workflows: release.yml' 'the release.yml dispatch'
-need "$b" 'issues: write' 'issues: write for the shared notify-failure job'
+[ ! -f "$wf/bump.yml" ] \
+    || { echo "release-workflows: bump.yml is back; the shared bump caller was removed" >&2; exit 1; }
+[ ! -f "$wf/tap.yml" ] \
+    || { echo "release-workflows: tap.yml is back; the shared macos-runner caller was removed" >&2; exit 1; }
 
 need "$ROOT/release-plz.toml" 'pr_name = "chore: release v{{ version }}"' 'the version commit subject'
 need "$ROOT/release-plz.toml" 'changelog_config = "cliff.toml"' 'the shared git-cliff config'
