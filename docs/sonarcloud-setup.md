@@ -1,7 +1,7 @@
 # SonarCloud OSS setup (ketch)
 
 Maintainer guide for the SonarCloud job (pyrlyn/ci's `sonarcloud.yml`, run by its `ci.yml` from
-`.github/workflows/pipeline.yml`, configured under `sonarcloud:` in `.github/infra.yml`) and the
+the former pipeline.yml caller (removed because it referenced a reusable workflow that no longer exists in pyrlyn/ci) and the
 scanner configuration in `sonar-project.properties`.
 
 The `sonar.organization` / `sonar.projectKey` values (`listepo` / `listepo_ketch`) are
@@ -98,7 +98,7 @@ token into the repository.
 
 ## References
 
-- Workflow: `.github/workflows/pipeline.yml` -> pyrlyn/ci `ci.yml` / `sonarcloud.yml`
+- The former pipeline.yml caller was removed.
 - Configuration: `.github/infra.yml` (`sonarcloud:`)
 - Scanner configuration: `sonar-project.properties`
 - [SonarQube Cloud documentation](https://docs.sonarsource.com/sonarqube-cloud/)
