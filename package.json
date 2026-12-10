@@ -8,8 +8,8 @@
     "@commitlint/cli": "21.2.3",
     "@commitlint/config-conventional": "21.2.3",
     "@google/design.md": "0.4.0",
-    "@tailwindcss/cli": "4.3.3",
+    "@tailwindcss/cli": "4.3.5",
     "style-dictionary": "5.6.1",
-    "tailwindcss": "4.3.3"
+    "tailwindcss": "4.3.5"
   }
 }
